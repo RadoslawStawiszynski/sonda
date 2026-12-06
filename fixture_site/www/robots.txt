@@ -1,0 +1,13 @@
+# fixture robots.txt
+User-agent: *
+Crawl-delay: 0.05
+Disallow: /prywatne/
+Disallow: /admin/
+Disallow: /ukryte/
+Allow: /ukryte/dozwolone.html
+Disallow: /*.pdf$
+
+User-agent: BadBot
+Disallow: /
+
+Sitemap: {{BASE}}/sitemap.xml
