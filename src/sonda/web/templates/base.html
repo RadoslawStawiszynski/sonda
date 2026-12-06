@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="{{ ui_lang }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Sonda{% endblock %} · Sonda</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="/"><span class="dot"></span>Sonda</a>
+    <nav>
+      <a href="/" class="{{ 'on' if request.url.path == '/' }}">{{ t('nav_search') }}</a>
+      <a href="/crawl" class="{{ 'on' if request.url.path.startswith('/crawl') }}">{{ t('nav_crawl') }}</a>
+      <a href="/stats" class="{{ 'on' if request.url.path.startswith('/stats') }}">{{ t('nav_stats') }}</a>
+    </nav>
+    <a class="lang" href="/lang/{{ 'en' if ui_lang == 'pl' else 'pl' }}">{{ t('lang_switch') }}</a>
+  </div>
+</header>
+<main class="wrap">
+{% block content %}{% endblock %}
+</main>
+<footer class="wrap foot">{{ t('footer') }}</footer>
+<script src="/static/poll.js" defer></script>
+</body>
+</html>

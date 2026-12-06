@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}{{ t('nav_stats') }}{% endblock %}
+{% block content %}
+<h1>{{ t('stats_title') }}</h1>
+<p class="muted">{{ overview.pages }} {{ t('pages') }} · {{ overview.domains }} {{ t('domains') }} · {{ overview.words }} {{ t('words') }}
+ · {% for l, n in overview.languages.items() %}{{ l }}: {{ n }}{{ ', ' if not loop.last }}{% endfor %}</p>
+<form method="get" class="inline">
+  <label>{{ t('domain') }}
+    <select name="domain" onchange="this.form.submit()">
+      <option value="">{{ t('all_sites') }}</option>
+      {% for d in domains %}<option value="{{ d.domain }}" {{ 'selected' if d.domain == domain }}>{{ d.domain }} ({{ d.pages }})</option>{% endfor %}
+    </select></label>
+  <noscript><button>{{ t('show') }}</button></noscript>
+</form>
+<h2>{{ t('top_words') }}</h2>
+<table class="words">
+  {% for w, n, pct in words %}
+  <tr><td class="w">{{ w }}</td><td class="bar"><span style="width: {{ pct }}%"></span></td><td class="n">{{ n }}</td></tr>
+  {% endfor %}
+</table>
+{% endblock %}

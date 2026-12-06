@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}{{ q or t('nav_search') }}{% endblock %}
+{% block content %}
+<section class="hero {{ 'compact' if result }}">
+  {% if not result %}<h1>Sonda</h1><p class="lead">{{ t('tagline') }}</p>{% endif %}
+  <form method="get" action="/" class="searchform">
+    <div class="row">
+      <input type="search" name="q" value="{{ q }}" placeholder="{{ t('search_placeholder') }}" autofocus aria-label="{{ t('nav_search') }}">
+      <button type="submit">{{ t('search_btn') }}</button>
+    </div>
+    <details class="filters" {{ 'open' if domain or lang or date_from or date_to or semantic }}>
+      <summary>{{ t('filters') }}</summary>
+      <div class="grid">
+        <label>{{ t('domain') }}
+          <select name="domain"><option value="">{{ t('any') }}</option>
+          {% for d in domains %}<option value="{{ d }}" {{ 'selected' if d == domain }}>{{ d }}</option>{% endfor %}</select></label>
+        <label>{{ t('language') }}
+          <select name="lang"><option value="">{{ t('any') }}</option>
+          {% for l in langs %}<option value="{{ l }}" {{ 'selected' if l == lang }}>{{ l }}</option>{% endfor %}</select></label>
+        <label>{{ t('date_from') }}<input type="date" name="date_from" value="{{ date_from }}"></label>
+        <label>{{ t('date_to') }}<input type="date" name="date_to" value="{{ date_to }}"></label>
+      </div>
+      <label class="check"><input type="checkbox" name="semantic" value="true" {{ 'checked' if semantic }} {{ '' if sem_ok else 'disabled' }}>
+        {{ t('semantic') }}{% if not sem_ok %} <em>({{ t('semantic_off') }})</em>{% endif %}</label>
+    </details>
+  </form>
+  {% if not result %}<p class="hint">{{ t('hint') }}</p>{% endif %}
+</section>
+
+{% if overview.pages == 0 %}
+  <p class="empty">{{ t('empty_index') }}</p>
+{% elif not result %}
+  <p class="muted center">{{ t('index_stats') }}: <b>{{ overview.pages }}</b> {{ t('pages') }}, <b>{{ overview.domains }}</b> {{ t('domains') }}, <b>{{ overview.words }}</b> {{ t('words') }}</p>
+{% else %}
+  <p class="count">{{ result.total }} {{ t('results') }}{% if result.semantic_used %} · <span class="badge">semantic</span>{% endif %}</p>
+  {% if result.warning %}<p class="warn">{{ result.warning }}</p>{% endif %}
+  {% if not result.hits %}<p class="empty">{{ t('no_results') }}</p>{% endif %}
+  <ol class="results">
+  {% for h in result.hits %}
+    <li>
+      <a class="title" href="{{ h.url }}" rel="noopener">{{ h.title }}</a>
+      <div class="url">{{ h.url }}</div>
+      <p class="snippet">{{ h.snippet|safe }}</p>
+      <div class="meta">
+        <span>{{ h.domain }}</span><span>{{ h.lang or '?' }}</span>
+        {% if h.published %}<span>{{ t('published') }} {{ h.published }}</span>{% else %}<span>{{ t('fetched') }} {{ h.fetched_at[:10] }}</span>{% endif %}
+        <span>{{ t('score') }} {{ '%.2f'|format(h.score) }}</span>
+      </div>
+    </li>
+  {% endfor %}
+  </ol>
+  {% if pages > 1 %}
+  <nav class="pager">
+    {% set base = {'q': q, 'domain': domain, 'lang': lang, 'date_from': date_from, 'date_to': date_to} %}
+    {% if page > 1 %}<a href="/?{{ (base | urlencode) }}&amp;page={{ page - 1 }}{{ '&semantic=true' if semantic }}">← {{ t('prev') }}</a>{% endif %}
+    <span>{{ page }} / {{ pages }}</span>
+    {% if page < pages %}<a href="/?{{ (base | urlencode) }}&amp;page={{ page + 1 }}{{ '&semantic=true' if semantic }}">{{ t('next') }} →</a>{% endif %}
+  </nav>
+  {% endif %}
+{% endif %}
+{% endblock %}

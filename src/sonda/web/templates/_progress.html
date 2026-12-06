@@ -1,0 +1,21 @@
+<div class="stats" {% if c.status != 'running' %}data-finished="true"{% endif %}>
+  <div class="stat"><b>{{ c.fetched }}</b><span>{{ t('fetched_n') }}</span></div>
+  <div class="stat"><b>{{ c.indexed }}</b><span>{{ t('indexed_n') }}</span></div>
+  <div class="stat"><b>{{ c.duplicates }}</b><span>{{ t('duplicates_n') }}</span></div>
+  <div class="stat {{ 'bad' if c.robots_blocked }}"><b>{{ c.robots_blocked }}</b><span>{{ t('robots_n') }}</span></div>
+  <div class="stat"><b>{{ c.filtered }}</b><span>{{ t('filtered_n') }}</span></div>
+  <div class="stat {{ 'bad' if c.errors }}"><b>{{ c.errors }}</b><span>{{ t('errors_n') }}</span></div>
+  <div class="stat"><b>{{ c.pending }}</b><span>{{ t('pending_n') }}</span></div>
+</div>
+{% if c.problems %}
+<details class="problems" {{ 'open' if c.status != 'running' }}><summary>{{ t('problems') }} ({{ c.problems|length }})</summary>
+  <ul>{% for p in c.problems %}<li><code>{{ p.status }}</code> {{ p.url }} <em>{{ p.detail }}</em></li>{% endfor %}</ul>
+</details>
+{% endif %}
+<div class="actions">
+  {% if c.live %}
+    <form method="post" action="/crawl/{{ c.id }}/stop"><button class="ghost">{{ t('stop') }}</button></form>
+  {% elif c.pending %}
+    <form method="post" action="/crawl/{{ c.id }}/resume"><button class="ghost">{{ t('resume') }}</button></form>
+  {% endif %}
+</div>

@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}{{ t('nav_crawl') }}{% endblock %}
+{% block content %}
+<h1>{{ t('nav_crawl') }}</h1>
+{% if error %}<p class="warn">{{ t(error) }}</p>{% endif %}
+<form method="post" action="/crawl" class="card crawlform">
+  <label>{{ t('seeds') }}
+    <textarea name="seeds" rows="3" placeholder="http://127.0.0.1:8791/" required></textarea></label>
+  <div class="grid">
+    <label>{{ t('max_pages') }}<input type="number" name="max_pages" value="20" min="1" max="200"></label>
+    <label>{{ t('max_depth') }}<input type="number" name="max_depth" value="2" min="0" max="4"></label>
+    <label>{{ t('delay') }}<input type="number" name="delay" value="1.0" min="0" step="0.1"></label>
+  </div>
+  <div class="grid two">
+    <label>{{ t('allow') }}<textarea name="allow" rows="2"></textarea></label>
+    <label>{{ t('deny') }}<textarea name="deny" rows="2"></textarea></label>
+  </div>
+  <p class="hint">{{ t('polite_note') }}</p>
+  <button type="submit">{{ t('start_crawl') }}</button>
+</form>
+
+<h2>{{ t('recent_crawls') }}</h2>
+{% if not crawls %}<p class="empty">{{ t('no_crawls') }}</p>{% endif %}
+{% for c in crawls %}
+<section class="card" id="crawl-{{ c.id }}">
+  <div class="head">
+    <h3>#{{ c.id }} <span class="status s-{{ c.status }}">{{ t(c.status) }}</span></h3>
+    <span class="seeds">{{ c.seed_list|join(', ') }}</span>
+  </div>
+  <div {% if c.status == 'running' %}data-poll="/crawl/{{ c.id }}/progress" data-interval="1000"{% endif %}>
+    {% include "_progress.html" %}
+  </div>
+</section>
+{% endfor %}
+{% endblock %}
