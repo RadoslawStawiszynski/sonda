@@ -15,7 +15,7 @@
 <h2>{{ t('top_words') }}</h2>
 <table class="words">
   {% for w, n, pct in words %}
-  <tr><td class="w">{{ w }}</td><td class="bar"><span style="width: {{ pct }}%"></span></td><td class="n">{{ n }}</td></tr>
+  <tr><td class="w">{{ w }}</td><td class="meter"><span style="width: {{ pct }}%"></span></td><td class="n">{{ n }}</td></tr>
   {% endfor %}
 </table>
 {% endblock %}

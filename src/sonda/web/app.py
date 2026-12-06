@@ -225,7 +225,7 @@ def create_app(db_path: str | None = None) -> FastAPI:
         try:
             overview = stats_mod.overview(conn)
             doms = stats_mod.domains(conn)
-            words = stats_mod.site_top_words(conn, domain or None, limit=30)
+            words = stats_mod.site_top_words(conn, domain or None, limit=20)
         finally:
             conn.close()
         top = words[0][1] if words else 1

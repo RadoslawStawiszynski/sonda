@@ -1,3 +1,7 @@
+<div class="head">
+  <h3>#{{ c.id }} <span class="status s-{{ c.status }}">{{ t(c.status) }}</span></h3>
+  <span class="seeds">{{ c.seed_list|join(', ') }}</span>
+</div>
 <div class="stats" {% if c.status != 'running' %}data-finished="true"{% endif %}>
   <div class="stat"><b>{{ c.fetched }}</b><span>{{ t('fetched_n') }}</span></div>
   <div class="stat"><b>{{ c.indexed }}</b><span>{{ t('indexed_n') }}</span></div>
