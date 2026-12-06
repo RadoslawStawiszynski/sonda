@@ -95,7 +95,7 @@ Ograniczenia (uczciwie):
 - Pakiet `pystempel` (Stempel) jest instalowalny, ale **nie importuje się na Pythonie 3.13**
   (usunięte `importlib.resources.Resource`), więc użyłem `simplemma` (słownikowy lematyzator, bez modelu ML).
 - Słownik nie rozstrzyga homonimów po kontekście (np. *kotami → kota*; dalszy krok obcinający samogłoskę zbiega to z *kot*).
-  Obcinanie samogłoski bywa zbyt agresywne (np. *mama* i *mam*), a słowa spoza słownika (nazwy własne, neologizmy)
+  Obcinanie samogłoski bywa zbyt agresywne (skleja np. *kota* z *kot*, ale też różne rzadkie słowa o wspólnym rdzeniu), a słowa spoza słownika (nazwy własne, neologizmy)
   dostają tylko ten lekki stemming.
 - Prefiks działa na kluczach (po obcięciu samogłoski), więc `wyszukiwarka*` nie ma sensu, a `wyszuk*` tak.
 - Język strony: atrybut `<html lang>`, a gdy go brak, `langdetect` (na krótkich tekstach bywa mylny).
