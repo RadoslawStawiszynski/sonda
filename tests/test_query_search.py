@@ -15,6 +15,63 @@ def test_parse_query_kinds() -> None:
     assert expr is not None and "NOT" in expr and '"krak" *' in expr
 
 
+def test_parse_query_or() -> None:
+    # Basic OR between two positive terms
+    q = parse_query("kot OR pies dom")
+    assert len(q.terms) == 3
+    assert q.terms[0].or_prev is False
+    assert q.terms[1].or_prev is True
+    assert q.terms[2].or_prev is False
+
+    # OR at the beginning is ignored
+    q2 = parse_query("OR kot pies")
+    assert len(q2.terms) == 2
+    assert q2.terms[0].or_prev is False
+    assert q2.terms[1].or_prev is False
+
+    # OR at the end is ignored
+    q3 = parse_query("kot OR")
+    assert len(q3.terms) == 1
+    assert q3.terms[0].or_prev is False
+
+    # Double OR is ignored
+    q4 = parse_query("kot OR OR pies")
+    assert len(q4.terms) == 2
+    assert q4.terms[0].or_prev is False
+    assert q4.terms[1].or_prev is False
+
+    # OR before a negated term is ignored
+    q5 = parse_query("kot OR -pies")
+    assert len(q5.terms) == 2
+    assert q5.terms[0].or_prev is False
+    assert q5.terms[1].negated is True
+
+    # lowercase 'or' is a regular word, not an operator
+    q6 = parse_query("kot or pies")
+    assert len(q6.terms) == 3
+    assert all(t.or_prev is False for t in q6.terms)
+
+
+def test_or_match_expression() -> None:
+    q = parse_query("kot OR pies dom")
+    assert q.match_expression() == '("kot" OR "pie") "dom"'
+
+    # Without OR: identical to previous behaviour
+    q2 = parse_query("kot pies")
+    assert q2.match_expression() == '"kot" "pie"'
+
+    # Multiple OR in a row form one group
+    q3 = parse_query("kot OR pies OR mysz dom")
+    assert q3.match_expression() == '("kot" OR "pie" OR "mysz") "dom"'
+
+    # OR combined with negation
+    q4 = parse_query("kot OR pies -chleb")
+    expr = q4.match_expression()
+    assert expr is not None
+    assert '("kot" OR "pie")' in expr
+    assert "NOT" in expr
+
+
 def test_parse_query_garbage_never_raises() -> None:
     for raw in ["", '"', "***", "- -", "AND OR NOT", '"unclosed phrase', "(((", "a:b"]:
         parse_query(raw).match_expression()
