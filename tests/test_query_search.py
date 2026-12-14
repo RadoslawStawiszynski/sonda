@@ -107,6 +107,13 @@ def test_snippet_phrase_and_prefix() -> None:
     assert "<mark>Kraków</mark>" in s and "<mark>Krakowie</mark>" in s
 
 
+def test_or_snippet_marks_both_terms() -> None:
+    text = "Wyszukiwarka internetowa i sitemapowyskarb to dwa różne pojęcia."
+    s = make_snippet(text, parse_query("wyszukiwarka OR sitemapowyskarb"))
+    assert "<mark>Wyszukiwarka</mark>" in s
+    assert "<mark>sitemapowyskarb</mark>" in s
+
+
 # ---- against the crawled fixture index ----------------------------------------------
 
 
@@ -153,6 +160,20 @@ def test_negation(conn: sqlite3.Connection) -> None:
     with_ = urls(search(conn, "chleb", limit=30))
     without = urls(search(conn, "chleb -piekarnik", limit=30))
     assert "blog/post-2.html" in with_ and "blog/post-2.html" not in without
+
+
+def test_or_query_unions_results(conn: sqlite3.Connection) -> None:
+    a = search(conn, "wyszukiwarka", limit=50)
+    b = search(conn, "sitemapowyskarb", limit=50)
+    ab = search(conn, "wyszukiwarka OR sitemapowyskarb", limit=50)
+    assert a.total > 0 and b.total > 0
+    assert ab.total >= max(a.total, b.total)
+    assert ab.total <= a.total + b.total
+    urls_a = {h.url for h in a.hits}
+    urls_b = {h.url for h in b.hits}
+    urls_ab = {h.url for h in ab.hits}
+    assert urls_a <= urls_ab
+    assert urls_b <= urls_ab
 
 
 def test_filters(conn: sqlite3.Connection) -> None:
