@@ -1,4 +1,4 @@
-"""Command line interface: sonda crawl | search | stats | embed | serve | crawls."""
+"""Command line interface: sonda crawl | search | stats | embed | serve | crawls | export."""
 
 from __future__ import annotations
 
@@ -13,6 +13,7 @@ from . import embed as embed_mod
 from . import stats as stats_mod
 from .crawler import CrawlConfig, Crawler
 from .db import connect
+from .export import iter_pages
 from .search import search as run_search
 from .urls import DomainRules
 
@@ -128,6 +129,25 @@ def stats(
         typer.echo(f"\n{d['domain']}: {d['pages']} pages, {d['words']} words")
         words = stats_mod.site_top_words(conn, d["domain"], limit=top)
         typer.echo("  " + ", ".join(f"{w} ({n})" for w, n in words))
+
+
+@app.command()
+def export(
+    db: DbOpt = DEFAULT_DB,
+    out: Annotated[str, typer.Option("--out", help="Output JSONL file (required).")] = "",
+    domain: Annotated[str | None, typer.Option(help="Only this domain (and subdomains).")] = None,
+) -> None:
+    """Export pages as JSONL (one JSON object per line, UTF-8)."""
+    if not out:
+        typer.echo("--out is required.", err=True)
+        raise typer.Exit(2)
+    conn = connect(db)
+    n = 0
+    with open(out, "w", encoding="utf-8") as f:
+        for page in iter_pages(conn, domain=domain):
+            f.write(json.dumps(page, ensure_ascii=False) + "\n")
+            n += 1
+    typer.echo(f"exported={n}")
 
 
 @app.command("crawls")
